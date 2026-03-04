@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GREEN-API Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --green: #3fb950;
+      --green-dim: #238636;
+      --green-glow: rgba(63, 185, 80, 0.15);
+      --red: #f85149;
+      --radius: 8px;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header__logo {
+      width: 32px;
+      height: 32px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--bg);
+    }
+
+    .header__title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .header__subtitle {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-left: auto;
+      font-family: var(--font-mono);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      min-height: calc(100vh - 73px);
+    }
+
+    .panel {
+      padding: 28px 32px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .output-panel {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section { margin-bottom: 28px; }
+
+    .section__title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .input-group { margin-bottom: 10px; }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--green-glow);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #484f58;
+    }
+
+    textarea { resize: vertical; min-height: 60px; }
+
+    .btn {
+      width: 100%;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--green-dim);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn:disabled:hover {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    .output__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .output__title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .output__status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .output__status--ok {
+      background: var(--green-glow);
+      color: var(--green);
+    }
+
+    .output__status--err {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--red);
+    }
+
+    .output__body {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text-muted);
+      min-height: 300px;
+    }
+
+    .output__body--has-data { color: var(--text); }
+
+    .output__clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .output__clear:hover { color: var(--text); background: var(--bg); }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .panel { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header__logo">G</div>
+    <span class="header__title">GREEN-API Tester</span>
+    <span class="header__subtitle">v1.0</span>
+  </header>
+
+  <main class="layout">
+    <div class="panel">
+      <!-- Connection -->
+      <div class="section">
+        <div class="section__title">Подключение к инстансу</div>
+        <div class="input-group">
+          <label for="idInstance">idInstance</label>
+          <input type="text" id="idInstance" placeholder="110100001">
+        </div>
+        <div class="input-group">
+          <label for="apiTokenInstance">apiTokenInstance</label>
+          <input type="text" id="apiTokenInstance" placeholder="d75b3a66374942c5b3c019c698abc20...">
+        </div>
+      </div>
+
+      <!-- Account methods -->
+      <div class="section">
+        <div class="section__title">Аккаунт</div>
+        <div class="input-group">
+          <button class="btn" onclick="handleGetSettings()">getSettings</button>
+        </div>
+        <div class="input-group">
+          <button class="btn" onclick="handleGetStateInstance()">getStateInstance</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- sendMessage -->
+      <div class="section">
+        <div class="section__title">Отправка сообщения</div>
+        <div class="input-group">
+          <label for="msgPhone">Номер телефона</label>
+          <input type="text" id="msgPhone" placeholder="79876543210">
+        </div>
+        <div class="input-group">
+          <label for="msgText">Сообщение</label>
+          <textarea id="msgText" placeholder="Hello World!"></textarea>
+        </div>
+        <div class="input-group">
+          <button class="btn" onclick="handleSendMessage()">sendMessage</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- sendFileByUrl -->
+      <div class="section">
+        <div class="section__title">Отправка файла по URL</div>
+        <div class="input-group">
+          <label for="filePhone">Номер телефона</label>
+          <input type="text" id="filePhone" placeholder="79876543210">
+        </div>
+        <div class="input-group">
+          <label for="fileUrl">URL файла</label>
+          <input type="text" id="fileUrl" placeholder="https://my.site.com/img/horse.png">
+        </div>
+        <div class="input-group">
+          <label for="fileName">Имя файла</label>
+          <input type="text" id="fileName" placeholder="horse.png">
+        </div>
+        <div class="input-group">
+          <label for="fileCaption">Подпись (необязательно)</label>
+          <input type="text" id="fileCaption" placeholder="">
+        </div>
+        <div class="input-group">
+          <button class="btn" onclick="handleSendFileByUrl()">sendFileByUrl</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output panel -->
+    <div class="output-panel">
+      <div class="output__header">
+        <span class="output__title">Ответ</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="statusBadge" class="output__status" style="display:none;"></span>
+          <button class="output__clear" onclick="clearOutput()">Очистить</button>
+        </div>
+      </div>
+      <div class="output__body" id="output">Ответы методов будут отображаться здесь...</div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * GreenApiClient — обёртка над REST API GREEN-API.
+     * Инкапсулирует построение URL и HTTP-вызовы.
+     */
+    class GreenApiClient {
+      /**
+       * @param {string} idInstance    — идентификатор инстанса
+       * @param {string} apiToken      — токен авторизации инстанса
+       * @param {string} [apiUrl]      — базовый URL API
+       */
+      constructor(idInstance, apiToken, apiUrl = 'https://api.greenapi.com') {
+        this.idInstance = idInstance;
+        this.apiToken = apiToken;
+        this.apiUrl = apiUrl;
+      }
+
+      /** Строит полный URL для метода API */
+      _buildUrl(method) {
+        return `${this.apiUrl}/waInstance${this.idInstance}/${method}/${this.apiToken}`;
+      }
+
+      /** Выполняет GET-запрос к методу API */
+      async _get(method) {
+        const response = await fetch(this._buildUrl(method), {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        return { status: response.status, data: await response.json() };
+      }
+
+      /** Выполняет POST-запрос к методу API */
+      async _post(method, body) {
+        const response = await fetch(this._buildUrl(method), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return { status: response.status, data: await response.json() };
+      }
+
+      /** Получить настройки инстанса */
+      getSettings() {
+        return this._get('getSettings');
+      }
+
+      /** Получить состояние инстанса */
+      getStateInstance() {
+        return this._get('getStateInstance');
+      }
+
+      /**
+       * Отправить текстовое сообщение
+       * @param {string} chatId   — ID чата (напр. 79876543210@c.us)
+       * @param {string} message  — текст сообщения
+       */
+      sendMessage(chatId, message) {
+        return this._post('sendMessage', { chatId, message });
+      }
+
+      /**
+       * Отправить файл по URL
+       * @param {string} chatId   — ID чата
+       * @param {string} urlFile  — URL файла
+       * @param {string} fileName — имя файла с расширением
+       * @param {string} [caption] — подпись к файлу
+       */
+      sendFileByUrl(chatId, urlFile, fileName, caption) {
+        const body = { chatId, urlFile, fileName };
+        if (caption) body.caption = caption;
+        return this._post('sendFileByUrl', body);
+      }
+    }
+
+    // ── Helpers ──────────────────────────────────────────
+
+    /** Создаёт экземпляр клиента из полей ввода */
+    function createClient() {
+      const idInstance = document.getElementById('idInstance').value.trim();
+      const apiToken = document.getElementById('apiTokenInstance').value.trim();
+      if (!idInstance || !apiToken) {
+        throw new Error('Заполните idInstance и apiTokenInstance');
+      }
+      return new GreenApiClient(idInstance, apiToken);
+    }
+
+    /** Приводит номер телефона к формату chatId */
+    function toChatId(phone) {
+      const cleaned = phone.replace(/[\s\-\(\)\+]/g, '');
+      if (!cleaned) throw new Error('Введите номер телефона');
+      return cleaned + '@c.us';
+    }
+
+    /** Отображает результат в панели вывода */
+    function showOutput(result) {
+      const output = document.getElementById('output');
+      const badge = document.getElementById('statusBadge');
+
+      output.textContent = JSON.stringify(result.data, null, 2);
+      output.classList.add('output__body--has-data');
+
+      badge.style.display = 'inline-block';
+      if (result.status >= 200 && result.status < 300) {
+        badge.textContent = result.status + ' OK';
+        badge.className = 'output__status output__status--ok';
+      } else {
+        badge.textContent = result.status + ' ERR';
+        badge.className = 'output__status output__status--err';
+      }
+    }
+
+    /** Отображает ошибку */
+    function showError(err) {
+      const output = document.getElementById('output');
+      const badge = document.getElementById('statusBadge');
+
+      output.textContent = err.message || String(err);
+      output.classList.add('output__body--has-data');
+
+      badge.style.display = 'inline-block';
+      badge.textContent = 'ERROR';
+      badge.className = 'output__status output__status--err';
+    }
+
+    /** Очищает панель вывода */
+    function clearOutput() {
+      const output = document.getElementById('output');
+      const badge = document.getElementById('statusBadge');
+      output.textContent = 'Ответы методов будут отображаться здесь...';
+      output.classList.remove('output__body--has-data');
+      badge.style.display = 'none';
+    }
+
+    /**
+     * Обёртка для обработчиков кнопок:
+     * блокирует кнопку, показывает спиннер, обрабатывает ошибки
+     */
+    async function withLoading(btn, fn) {
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div> Загрузка...`;
+      try {
+        await fn();
+      } catch (err) {
+        showError(err);
+      } finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+      }
+    }
+
+    // ── Handlers ────────────────────────────────────────
+
+    function handleGetSettings() {
+      const btn = event.currentTarget;
+      withLoading(btn, async () => {
+        const client = createClient();
+        const result = await client.getSettings();
+        showOutput(result);
+      });
+    }
+
+    function handleGetStateInstance() {
+      const btn = event.currentTarget;
+      withLoading(btn, async () => {
+        const client = createClient();
+        const result = await client.getStateInstance();
+        showOutput(result);
+      });
+    }
+
+    function handleSendMessage() {
+      const btn = event.currentTarget;
+      withLoading(btn, async () => {
+        const client = createClient();
+        const phone = document.getElementById('msgPhone').value.trim();
+        const message = document.getElementById('msgText').value.trim();
+        if (!message) throw new Error('Введите текст сообщения');
+        const chatId = toChatId(phone);
+        const result = await client.sendMessage(chatId, message);
+        showOutput(result);
+      });
+    }
+
+    function handleSendFileByUrl() {
+      const btn = event.currentTarget;
+      withLoading(btn, async () => {
+        const client = createClient();
+        const phone = document.getElementById('filePhone').value.trim();
+        const urlFile = document.getElementById('fileUrl').value.trim();
+        const fileName = document.getElementById('fileName').value.trim();
+        const caption = document.getElementById('fileCaption').value.trim();
+        if (!urlFile) throw new Error('Введите URL файла');
+        if (!fileName) throw new Error('Введите имя файла');
+        const chatId = toChatId(phone);
+        const result = await client.sendFileByUrl(chatId, urlFile, fileName, caption);
+        showOutput(result);
+      });
+    }
+  </script>
+</body>
+</html>
